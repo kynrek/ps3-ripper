@@ -350,13 +350,24 @@ static int bd_open(disc_reader_t *d) {
     }
     log_device_type(d, "after open");
     if (atapi_pick_read_variant(d, 16) != 0) {
-        /* ATAPI reads were refused; try the lv2 storage read path (602) too.
-         * Both are read-only. On a BD movie disc (type 0x40) every route is
-         * refused before the drive (hardware runs 9-13); other media is
-         * untested. If 602 works, bd_read uses it. */
-        if (try_602(d, 16, "after ATAPI setup") == 0) {
+        /* ATAPI reads were refused; also try the lv2 storage read path (602).
+         * Both are read-only. */
+        try_602(d, 16, "after ATAPI setup");
+        /* Hardware runs 9-13: every read is refused before reaching the drive
+         * on a BD movie disc (type 0x40). As an experiment we re-run the disc
+         * authentication the XMB performs on insert (864, func 0x5004, param
+         * 0x29; see lv2_storage.h) and retry. On run 13 the console REFUSED
+         * this with rc 0x80010505 (allowed only for a system process), so this
+         * is NOT a working path -- it is kept here, in context, for Hermes to
+         * inspect. Other media (PS3 game disc, DVD, data disc) is untested. */
+        s32 arc = lv2_disc_auth_bd();
+        log_info("[DISC] disc auth (864, 0x5004, 0x29): rc 0x%08x", (unsigned)arc);
+        log_device_type(d, "after disc auth");
+        if (try_602(d, 16, "after disc auth") == 0) {
             d->use_602 = 1;
             log_info("[DISC] Using syscall 602 reads");
+        } else {
+            atapi_pick_read_variant(d, 16);
         }
     }
 

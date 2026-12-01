@@ -8,12 +8,15 @@
  * which enforces an allowlist of read-only ATAPI opcodes with data direction
  * device->memory (user decision 2026-12-01: "do option 2", raw reads via ATAPI
  * as ManaGunZ does, because syscall 602 returns ENXIO for the BD drive).
- * Do NOT add write (603), async write (607), region/ACL calls, or syscall 864
- * (disc auth): a write-class call can damage the console, and the auth call is
- * refused for a non-system process anyway (hardware run 13: 0x80010505).
- * 604 (send_device_command) is used ONLY through lv2_storage_get_device_type()
- * with the fixed read-only GET_DEVICE_TYPE command. Do NOT add other device
- * ids: BDVD_DRIVE is the only device this program may open.
+ * Do NOT add write (603), async write (607) or region/ACL calls: a write-class
+ * call can damage the console. 604 (send_device_command) is used ONLY through
+ * lv2_storage_get_device_type() (the fixed read-only GET_DEVICE_TYPE query).
+ * 864 (disc auth) is used ONLY through lv2_disc_auth_bd() with the exact
+ * (0x5004, 0x29) arguments the XMB itself uses on disc insert; the console
+ * refuses it for a non-system process (hardware run 13: 0x80010505), so it is
+ * kept only as a documented experiment for Hermes to inspect, NOT a working
+ * path. Do NOT widen its arguments, and do NOT add other device ids:
+ * BDVD_DRIVE is the only device this program may open.
  *
  * Sources (cross-checked 2026-12-01; psdevwiki was not used):
  *  - Syscall numbers: RPCS3 rpcs3/Emu/Cell/lv2/lv2.cpp, g_ppu_syscall_table
@@ -85,6 +88,17 @@ LV2_SYSCALL lv2_storage_get_device_type(u32 handle, u32 *type)
     u32 indata = 0x01010000;
     lv2syscall7(604, handle, LV2_STORAGE_CMD_GET_DEVICE_TYPE, (u64)&indata, sizeof indata,
                 (u64)type, sizeof *type, 0);
+    return_to_user_prog(s32);
+}
+
+/* 864 (sys_ss disc auth), func 0x5004 / param 0x29: the disc authentication
+ * the XMB runs when a disc is inserted (source: Mamba stage2/storage_ext.c
+ * emu_disc_auth). The console REFUSED this for our process on hardware run 13
+ * (rc 0x80010505 — allowed only for a system process), so it is NOT a working
+ * read path; kept for reference/inspection. No other func/param may be used. */
+LV2_SYSCALL lv2_disc_auth_bd(void)
+{
+    lv2syscall2(864, 0x5004, 0x29);
     return_to_user_prog(s32);
 }
 

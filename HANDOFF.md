@@ -134,10 +134,17 @@ Only ever call **read/info** storage syscalls: open (600), close (601), read
 ATAPI opcode allowlist** in `atapi_send()`, and send_device_command (604) **only**
 through `lv2_storage_get_device_type()` (the fixed read-only GET_DEVICE_TYPE
 query). See the header comment in `include/lv2_storage.h`. **Never** call write
-(603), async write (607), region/ACL calls, or syscall 864 (disc auth — it is
-refused for a non-system process anyway). **Never** use any device id other than
-`BDVD_DRIVE` (`0x101000000000006`). A wrong device id plus a write can brick the
-console.
+(603), async write (607), or region/ACL calls. **Never** use any device id other
+than `BDVD_DRIVE` (`0x101000000000006`). A wrong device id plus a write can brick
+the console.
+
+One **syscall 864 (disc auth)** call is present on purpose, as
+`lv2_disc_auth_bd()` in `lv2_storage.h`, called once in `bd_open()`. It runs the
+exact `(0x5004, 0x29)` auth the XMB does on disc insert. The console **refused
+it** for our process on hardware (run 13, rc `0x80010505`), so it is **not a
+working path** — it is kept, in context, so you can see exactly what was tried
+on movie discs. Don't widen its arguments or build a bypass on top of it; that
+territory (defeating a movie disc's protection) is deliberately out of scope.
 
 ## Open work, in priority order
 
