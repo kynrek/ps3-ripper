@@ -475,7 +475,7 @@ If 602 started working after the auth, `bd_read` would switch to it (`use_602`).
 
 **Conclusion:** BD movie discs are out of scope for this backend. Continue with PS3 game discs, DVDs and data discs.
 
-The `lv2_disc_auth_bd()` wrapper (864) and its single call in `bd_open()` are **kept in the code on purpose** (owner's request) so the next person can inspect exactly what was attempted on a movie disc, in context. It is a documented, hardware-refused experiment, not a working path; do not widen its arguments or build a bypass on it.
+The `lv2_disc_auth_bd()` wrapper (864) and its single call in `bd_open()` are **kept in the code on purpose** (owner's request) so the next person can inspect exactly what was attempted on a movie disc, in context. It is a documented, hardware-refused experiment, not a working path.
 
 #### Original blocker notes (kept for history)
 

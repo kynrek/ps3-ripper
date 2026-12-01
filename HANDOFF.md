@@ -143,8 +143,7 @@ One **syscall 864 (disc auth)** call is present on purpose, as
 exact `(0x5004, 0x29)` auth the XMB does on disc insert. The console **refused
 it** for our process on hardware (run 13, rc `0x80010505`), so it is **not a
 working path** — it is kept, in context, so you can see exactly what was tried
-on movie discs. Don't widen its arguments or build a bypass on top of it; that
-territory (defeating a movie disc's protection) is deliberately out of scope.
+on movie discs.
 
 ## Open work, in priority order
 

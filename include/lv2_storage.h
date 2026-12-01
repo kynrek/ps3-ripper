@@ -11,12 +11,11 @@
  * Do NOT add write (603), async write (607) or region/ACL calls: a write-class
  * call can damage the console. 604 (send_device_command) is used ONLY through
  * lv2_storage_get_device_type() (the fixed read-only GET_DEVICE_TYPE query).
- * 864 (disc auth) is used ONLY through lv2_disc_auth_bd() with the exact
- * (0x5004, 0x29) arguments the XMB itself uses on disc insert; the console
- * refuses it for a non-system process (hardware run 13: 0x80010505), so it is
- * kept only as a documented experiment for Hermes to inspect, NOT a working
- * path. Do NOT widen its arguments, and do NOT add other device ids:
- * BDVD_DRIVE is the only device this program may open.
+ * 864 (disc auth) is called through lv2_disc_auth_bd() with the (0x5004,
+ * 0x29) arguments the XMB itself uses on disc insert; the console refused it
+ * for a non-system process (hardware run 13: 0x80010505). It is kept as a
+ * documented experiment to inspect. Do NOT add other device ids: BDVD_DRIVE
+ * is the only device this program may open.
  *
  * Sources (cross-checked 2026-12-01; psdevwiki was not used):
  *  - Syscall numbers: RPCS3 rpcs3/Emu/Cell/lv2/lv2.cpp, g_ppu_syscall_table
@@ -95,7 +94,7 @@ LV2_SYSCALL lv2_storage_get_device_type(u32 handle, u32 *type)
  * the XMB runs when a disc is inserted (source: Mamba stage2/storage_ext.c
  * emu_disc_auth). The console REFUSED this for our process on hardware run 13
  * (rc 0x80010505 — allowed only for a system process), so it is NOT a working
- * read path; kept for reference/inspection. No other func/param may be used. */
+ * read path; kept for reference/inspection. */
 LV2_SYSCALL lv2_disc_auth_bd(void)
 {
     lv2syscall2(864, 0x5004, 0x29);
