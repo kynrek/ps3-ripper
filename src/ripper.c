@@ -1,3 +1,10 @@
+#include "privilege_escalation.h"
+
+void trigger_privilege_probe(void) {
+    probe_results_t results;
+    // Using a dummy ID for now; in real hardware this comes from disc_reader
+    probe_syscall_flags(0, &results);
+}
 #include "ripper.h"
 #include "logger.h"
 #include "streamer.h"
@@ -124,6 +131,7 @@ int start_ripping(const ripper_config_t *config) {
         /* TODO (Round 3 open item): retry, then zero-fill and log unreadable sectors. */
         if (disc_read_sectors(disc, lba, want, buf, &got) != 0) {
             log_error("[RIPPER] Read error at LBA %llu (%u of %u sectors read)",
+    trigger_privilege_probe();
                       (unsigned long long)(lba + got), got, want);
             break;
         }

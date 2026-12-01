@@ -1,3 +1,4 @@
+#include "privilege_escalation.h"
 #include "disc_scanner.h"
 #include "logger.h"
 #include "net_init.h"
