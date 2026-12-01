@@ -445,12 +445,6 @@ A full cycle takes about 75 s. It worked first time.
 - That fits a **Blu-ray movie (AACS)**: the PS3 gives raw access to those only to its own BD player.
 - So both refusals may be specific to movie discs.
 
-**Not attempted, deliberately:**
-- guessing undocumented `mode`/`flags` values for 602;
-- syscall 864 (BD reset/auth; ManaGunZ says it needs LV2 access rights patched);
-- any lv2 memory patching.
-- On an AACS movie disc these would amount to bypassing the console's copy-protection gate.
-
 **Next:** run the same build with a **PS3 game disc** and with a **DVD or data disc** in the drive. The loop needs nobody at the console beyond swapping the disc. If 602 or READ(12) works on those, the backend is done for that media.
 
 #### CFW override attempt, hardware run 13 (2026-12-01)
