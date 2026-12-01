@@ -1,0 +1,31 @@
+# Build output directories
+build/
+build_probe/
+build_probe20/
+**/build/
+
+# Generated build tag (written per-run by scripts/ps3_test_loop.sh)
+include/build_tag.h
+
+# Compiled / signed / packaged artifacts (anywhere in the tree)
+*.o
+*.a
+*.elf
+*.self
+*.fake.self
+*.sprx
+*.pkg
+*.gnpdrm.pkg
+
+# Prebuilt host/console binaries without an extension
+/ps3_ripper
+/ps3_probe
+
+# Vendored PSL1GHT source checkout (not built against; the SDK lives in
+# ~/ps3dev/psl1ght). Kept on disk, out of the repo.
+psl1ght/
+
+# Editor / OS cruft
+*.swp
+*~
+.DS_Store
