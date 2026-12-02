@@ -2,6 +2,7 @@
 #   make          ps3_ripper.elf   (normal app)
 #   make self     ps3_ripper.self  (+ .fake.self)
 #   make probe    ps3_probe.self   (read-only hardware probe, exits to XMB when done)
+#   make app-pkg  ps3_ripper.pkg   (full ripper app, installable from the XMB)
 #   make test     host-side tests (Linux gcc, -DOSAL_POSIX)
 
 # Toolchain and SDK paths (overridable from the environment / command line)
@@ -52,6 +53,13 @@ PROBE_PKG_VARS = OBJ_DIR=build_probe TARGET=ps3_probe.elf EXTRA_CFLAGS=-DPROBE_O
 probe-pkg:
 	$(MAKE) $(PROBE_PKG_VARS) all self ps3_probe.pkg
 
+# Installable package of the full ripper app (same signing as probe-pkg).
+APP_PKG_VARS = OBJ_DIR=build_app TARGET=ps3_ripper.elf \
+               BUILDDIR=$(CURDIR)/build_app TITLE="PS3 Ripper" APPID=PS3RIPPER \
+               CONTENTID=UP0001-PS3RIPPER_00-0000000000000000
+app-pkg:
+	$(MAKE) $(APP_PKG_VARS) all self ps3_ripper.pkg
+
 $(TARGET): $(OBJS)
 	$(CC) $(LDFLAGS) $(OBJS) $(LIBS) -o $@
 
@@ -79,9 +87,10 @@ test:
 	./build/rip_e2e_host_test
 
 clean:
-	rm -rf build build_probe ps3_ripper.elf ps3_ripper.self ps3_ripper.fake.self \
-	       ps3_probe.elf ps3_probe.self ps3_probe.fake.self ps3_probe.pkg ps3_probe.gnpdrm.pkg
+	rm -rf build build_probe build_app ps3_ripper.elf ps3_ripper.self ps3_ripper.fake.self \
+	       ps3_probe.elf ps3_probe.self ps3_probe.fake.self ps3_probe.pkg ps3_probe.gnpdrm.pkg \
+	       ps3_ripper.pkg ps3_ripper.gnpdrm.pkg
 
 -include $(DEPS)
 
-.PHONY: all self probe probe-pkg clean test
+.PHONY: all self probe probe-pkg app-pkg clean test
