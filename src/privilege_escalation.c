@@ -2,6 +2,22 @@
 #include "logger.h"
 #include "lv2_storage.h"
 #include <fcntl.h>
+
+#ifdef OSAL_POSIX
+
+/* Host build: no lv2 syscalls. Unit tests only see the stub result. */
+void probe_syscall_flags(int drive_id, probe_results_t *results) {
+    (void)drive_id;
+    results->successful_flags_count = 0;
+    results->last_error = 0;
+}
+
+void probe_current_privilege(void) {
+    log_info("[HOST] Skipping privilege probe");
+}
+
+#else
+
 #include <ppu-lv2.h>
 
 #ifndef O_DIRECT
@@ -49,3 +65,5 @@ void probe_current_privilege(void) {
     // Placeholder for actual privilege check logic
     log_info("Current privilege level: USER (Standard CFW process)");
 }
+
+#endif /* OSAL_POSIX */

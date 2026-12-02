@@ -66,6 +66,7 @@ HOSTCC     ?= gcc
 HOSTCFLAGS  = -O2 -Wall -Wextra -DOSAL_POSIX -Iinclude
 HOST_SRCS   = src/pipeline.c src/local_store.c src/logger.c
 E2E_SRCS    = $(HOST_SRCS) src/ripper.c src/disc_reader.c src/decryptor.c src/probe.c src/sha256.c \
+              src/privilege_escalation.c \
               tests/stub_streamer.c
 
 test:
